@@ -152,7 +152,7 @@ Code, not Qwen, decides what is a station. `js/data/areas.js` holds the middle o
 
 ## Public demo on Vercel (Gemini)
 
-On https the page runs as a public demo: Gemini instead of Qwen, a "concept mock-up" line with the official website in the header, a demo notice under the chat box, sample-only contact details in the forms, and hidden from search engines. The office version, opened as a file or from `http://localhost`, uses Qwen only and never Gemini.
+On https the page runs as a public demo: Gemini instead of Qwen, a "concept mock-up" line with the official website in the header, sample-only contact details in the forms, and hidden from search engines. The office version, opened as a file or from `http://localhost`, uses Qwen only and never Gemini.
 
 **Questions typed in the public demo go to Google.** Get TNEGA's approval first.
 

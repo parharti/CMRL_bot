@@ -377,7 +377,7 @@ def hosted_demo_uses_gemini_safely(b, m):
         except urllib.error.HTTPError as e: return e.code
     try:
         a = App(b, m.url, base + "/?hosted=1"); p = a.page; urls = []; p.on("request", lambda r: urls.append(r.url))
-        expect(p.locator("#qstat")).to_contain_text("Gemini connected"); expect(p.locator(".proto")).to_be_hidden(); expect(p.locator(".hp-brand")).to_contain_text("Concept mock-up"); expect(p.locator("#foot")).to_contain_text("Demo, not CMRL"); assert "ISO 9001" not in p.locator(".hp-head").inner_text()
+        expect(p.locator("#qstat")).to_contain_text("Gemini connected"); expect(p.locator(".proto")).to_be_hidden(); expect(p.locator(".hp-brand")).to_contain_text("Concept mock-up"); expect(p.locator("#foot")).to_be_hidden(); assert "ISO 9001" not in p.locator(".hp-head").inner_text()
         assert p.evaluate("""()=>['en','ta'].map(l=>{setLang(l);const stop=thinking("Qwen is thinking…","Qwen யோசிக்கிறது…"),t=conv.lastElementChild.innerText;stop();return t}).join()""").count("AI ") == 2; p.evaluate("setLang('en')")
         a.ask("Vadapalani to Airport"); expect(a.idle().locator(".stn.ix")).to_contain_text("Alandur")
         for q in ("nearest station to nandnam", "where is Guindy station", "parking at Alandur", "last train", "i want to go to LIC"): a.ask(q); a.idle()

@@ -4,7 +4,7 @@
 function setLang(l){
   lang=l;document.querySelectorAll(".lng button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));$("bot").lang=l;
   $("inp").placeholder=L("Where do you want to go?","எங்கு செல்ல வேண்டும்?");
-  $("foot").textContent=HOSTED?L(`Demo, not CMRL. Questions go to Google Gemini, so don't share personal details · Helpline ${HELPLINE}`,`மாதிரி, CMRL அல்ல. கேள்விகள் Google Gemini-க்கு செல்லும்; சொந்த விவரம் வேண்டாம் · உதவி ${HELPLINE}`):L(`Answers use CMRL's website and live feeds · Helpline ${HELPLINE}`,`CMRL இணையதளம், நேரடி தரவு · உதவி ${HELPLINE}`);
+  $("foot").textContent=L(`Answers use CMRL's website and live feeds · Helpline ${HELPLINE}`,`CMRL இணையதளம், நேரடி தரவு · உதவி ${HELPLINE}`);
 }
 /* Tamil script switches the page to Tamil. English switches it back, unless the citizen picked Tamil with the button. */
 function autoLang(text,intent){
