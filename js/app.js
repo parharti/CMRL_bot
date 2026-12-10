@@ -51,7 +51,7 @@ drawTrack("blue");
 
 /* ---------- public demo: say plainly that this is not CMRL's website ---------- */
 if(HOSTED){
-  document.body.classList.add("hosted");document.title="DEMO, not the official CMRL website";
+  document.body.classList.add("hosted");document.body.classList.toggle("debug",CFG.debug);document.title="DEMO, not the official CMRL website";
   document.querySelector(".proto").firstChild.textContent="DEMO. This is not the official Chennai Metro website. Don't enter personal details. Questions are sent to Google Gemini. ";
   const [a,b]=document.querySelectorAll(".hp-brand p");a.textContent="Concept mock-up for discussion";b.innerHTML=`Official website: <a href="${SITE}/">chennaimetrorail.org</a>`;
 }

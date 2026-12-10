@@ -152,13 +152,15 @@ Code, not Qwen, decides what is a station. `js/data/areas.js` holds the middle o
 
 ## Public demo on Vercel (Gemini)
 
-On https the page runs as a public demo: Gemini instead of Qwen, a red "not the official website" notice, sample-only contact details in the forms, and hidden from search engines. The office version, opened as a file or from `http://localhost`, uses Qwen only and never Gemini.
+On https the page runs as a public demo: Gemini instead of Qwen, a "concept mock-up" line with the official website in the header, a demo notice under the chat box, sample-only contact details in the forms, and hidden from search engines. The office version, opened as a file or from `http://localhost`, uses Qwen only and never Gemini.
 
 **Questions typed in the public demo go to Google.** Get TNEGA's approval first.
 
 1. Create a key in Google AI Studio. Set a quota or budget for it there: the limits in `api/chat.js` slow abuse but do not cap the bill.
 2. In Vercel, import the repository. Framework Preset: Other. Leave the build settings empty.
 3. Under Environment Variables add `GEMINI_API_KEY` with the key, then deploy. `GEMINI_MODEL` is optional (default `gemini-3.8-flash`). After changing a variable, redeploy.
+
+To see the connection status and system calls on the public demo, add `?debug=1` to the address.
 
 Never put the key in the code, in GitHub or in a chat. Without a key, or if Gemini fails, the built-in rules answer. Website search uses keywords only, because search by meaning needs the Ollama server.
 

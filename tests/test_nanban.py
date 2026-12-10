@@ -368,6 +368,8 @@ def works_from_localhost(b, m):
 def hosted_demo_uses_gemini_safely(b, m):
     """The public demo: key stays on the server, no Ollama, sample-only forms, clear notice. Needs Node"""
     import os, subprocess, urllib.error, urllib.request
+    dropped = subprocess.run(["git", "ls-files", "-ci", "--exclude-from=.vercelignore"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    assert not [f for f in dropped if f.startswith(("js/", "css/", "api/", "index.html"))], "Vercel would leave out files the page needs"
     with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
     srv = subprocess.Popen(["node", str(ROOT / "tests/hosted_server.js"), "--mock"], env={**os.environ, "PORT": str(port)}, stdout=subprocess.PIPE, text=True); srv.stdout.readline(); base = f"http://localhost:{port}"
     def post(body, origin):
@@ -375,7 +377,7 @@ def hosted_demo_uses_gemini_safely(b, m):
         except urllib.error.HTTPError as e: return e.code
     try:
         a = App(b, m.url, base + "/?hosted=1"); p = a.page; urls = []; p.on("request", lambda r: urls.append(r.url))
-        expect(p.locator("#qstat")).to_contain_text("Gemini connected"); expect(p.locator(".proto")).to_contain_text("not the official Chennai Metro website"); assert "ISO 9001" not in p.locator(".hp-head").inner_text()
+        expect(p.locator("#qstat")).to_contain_text("Gemini connected"); expect(p.locator(".proto")).to_be_hidden(); expect(p.locator(".hp-brand")).to_contain_text("Concept mock-up"); expect(p.locator("#foot")).to_contain_text("Demo, not CMRL"); assert "ISO 9001" not in p.locator(".hp-head").inner_text()
         a.ask("Vadapalani to Airport"); expect(a.idle().locator(".stn.ix")).to_contain_text("Alandur")
         a.ask("my number is 9876543210, can I bring luggage"); r = a.idle(); expect(r).to_contain_text("25 kg"); assert "hidden reasoning" not in r.inner_text()
         a.ask("invent a station"); assert "is T. Nagar on" not in a.idle().inner_text()

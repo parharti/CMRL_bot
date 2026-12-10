@@ -1,7 +1,8 @@
-tests/
-tools/
-docs/
-screenshots/
-README.md
-js/config.local.js
+# The leading / matters: without it, tools/ would also drop js/tools/
+/tests/
+/tools/
+/docs/
+/screenshots/
+/README.md
+/js/config.local.js
 .env*
