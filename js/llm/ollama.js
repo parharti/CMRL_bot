@@ -10,7 +10,8 @@ async function ollama(path,{body,timeoutMs=CFG.checkTimeoutMs,signal}={}){
   if(CFG.debug)console.log(`[ollama] → ${path}`,body?{...body,input:body.input&&`${body.input.length} text(s)`,tools:body.tools&&`${body.tools.length} tools`}:"");
   try{
     const r=await fetch(CFG.ollamaUrl+path,{signal:c.signal,...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})});
-    if(!r.ok)throw new QwenError("http",r.status===404?"model not found":r.status===429?"too many questions, try again in a minute":"HTTP "+r.status);
+    if(!r.ok&&HOSTED){const b=await r.json().catch(()=>({}));throw new QwenError("http",`HTTP ${r.status}${b.error?": "+b.error:""}`)}
+    if(!r.ok)throw new QwenError("http",r.status===404?"model not found":"HTTP "+r.status);
     const j=await r.json(),ms=Math.round(performance.now()-t0);
     if(CFG.debug)console.log(`[ollama] ← ${path} ${ms} ms`,{load_ms:Math.round((j.load_duration||0)/1e6),prompt_tokens:j.prompt_eval_count,prompt_ms:Math.round((j.prompt_eval_duration||0)/1e6),reply_tokens:j.eval_count,reply_ms:Math.round((j.eval_duration||0)/1e6),message:j.message});
     return{j,ms};
@@ -57,7 +58,7 @@ let checkNo=0;
 async function checkQwen(){
   const n=++checkNo,url=CFG.ollamaUrl,done=(...a)=>{if(n===checkNo){setStatus(...a);qwen.checked=true}};
   if(HOSTED){
-    try{const{j}=await ollama("/api/chat");CFG.chatModel=String(j.model||"Gemini");return done(!!j.ready,j.ready?"":"no key set")}
+    try{const{j}=await ollama("/api/chat",{timeoutMs:9000});CFG.chatModel=String(j.model||"Gemini");return done(!!j.ready,j.ready?"":j.why||"not ready")}
     catch(e){return done(false,e.message)}
   }
   try{

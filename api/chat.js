@@ -2,6 +2,7 @@
    this adds the Gemini key, calls Google and answers in Ollama's format. Nothing is stored or logged here.
    Environment variables in Vercel: GEMINI_API_KEY (required), GEMINI_MODEL (optional). Never put the key in the code. */
 const MODEL = () => process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const API = "https://generativelanguage.googleapis.com/v1beta/models/";
 const LIMIT = { perMinute: 15, perDay: 150, allPerDay: 1000, bytes: 150000, messages: 24, tools: 30 };
 
 /* Counts live in this copy of the function only, so this slows abuse but does not cap the bill. Set a quota in Google too. */
@@ -35,12 +36,26 @@ function fromGemini(j) {
   const parts = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought);
   return { message: { role: "assistant", content: parts.map(p => p.text || "").join("").trim(), tool_calls: parts.filter(p => p.functionCall).map(p => ({ function: { name: p.functionCall.name, arguments: p.functionCall.args || {} } })) } };
 }
+/* Google's short error code only, e.g. RESOURCE_EXHAUSTED. Its full message can name the Google project. */
+async function reason(r) {
+  let e = {}; try { e = (await r.json()).error || {}; } catch (x) {}
+  const code = (e.details || []).map(d => d.reason).find(Boolean) || e.status || "";
+  return `Gemini HTTP ${r.status}${/^[A-Z_]{3,60}$/.test(code) ? " " + code : ""}`;
+}
+/* Does Google accept this key and model? Reads the model's details, which uses no tokens. Remembered for a minute. */
+let last = { at: 0 };
+async function check(key) {
+  if (Date.now() - last.at < 60000) return last.why;
+  let why = "";
+  try { const r = await fetch(`${API}${encodeURIComponent(MODEL())}`, { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(7000) }); if (!r.ok) why = await reason(r); } catch (e) { why = "Gemini did not answer"; }
+  last = { at: Date.now(), why }; return why;
+}
 const valid = b => b && Array.isArray(b.messages) && b.messages.length > 1 && b.messages.length <= LIMIT.messages && b.messages[0].role === "system" && (!b.tools || Array.isArray(b.tools) && b.tools.length <= LIMIT.tools && b.tools.every(t => t?.function?.name)) && JSON.stringify(b).length <= LIMIT.bytes;
 
 module.exports = async (req, res) => {
   const send = (code, body) => { res.statusCode = code; res.setHeader("Content-Type", "application/json"); res.setHeader("Cache-Control", "no-store"); res.end(JSON.stringify(body)); };
   const key = process.env.GEMINI_API_KEY;
-  if (req.method === "GET") return send(200, { ready: !!key, model: MODEL() });
+  if (req.method === "GET") { const why = key ? await check(key) : "no key set"; return send(200, { ready: !why, why, model: MODEL() }); }
   if (req.method !== "POST") return send(405, { error: "method not allowed" });
   /* only this site's own page */
   let from = ""; try { from = new URL(req.headers.origin).host; } catch (e) {}
@@ -50,8 +65,10 @@ module.exports = async (req, res) => {
   if (!valid(body)) return send(400, { error: "bad request" });
   if (tooMany(String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "?").split(",")[0].trim())) return send(429, { error: "too many questions" });
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL())}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(toGemini(body)), signal: AbortSignal.timeout(40000) });
-    if (!r.ok) { console.error("Gemini HTTP", r.status); return send(r.status === 429 ? 429 : 502, { error: `Gemini HTTP ${r.status}` }); }
-    return send(200, fromGemini(await r.json()));
+    const r = await fetch(`${API}${encodeURIComponent(MODEL())}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(toGemini(body)), signal: AbortSignal.timeout(40000) });
+    if (!r.ok) { const why = await reason(r); console.error(why); return send(r.status === 429 ? 429 : 502, { error: why }); }
+    const j = await r.json(), out = fromGemini(j);
+    if (!out.message.content && !out.message.tool_calls.length) { const why = `empty reply ${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || ""}`.trim(); console.error(why); return send(502, { error: why }); }
+    return send(200, out);
   } catch (e) { console.error("Gemini", e.name); return send(502, { error: "Gemini did not answer" }); }
 };

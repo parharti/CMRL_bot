@@ -162,6 +162,6 @@ On https the page runs as a public demo: Gemini instead of Qwen, a "concept mock
 
 To see the connection status and system calls on the public demo, add `?debug=1` to the address.
 
-Never put the key in the code, in GitHub or in a chat. Without a key, or if Gemini fails, the built-in rules answer. Website search uses keywords only, because search by meaning needs the Ollama server.
+Never put the key in the code, in GitHub or in a chat. Without a key, or if Gemini fails, the built-in rules answer. Search by meaning needs the Ollama server, so here Gemini chooses the search words (a cat becomes "pets, animals") and reads the 8 best passages.
 
 Try it on this computer: put `GEMINI_API_KEY=...` in a file called `.env.local` (git ignores it), run `node --env-file=.env.local tests/hosted_server.js` and open `http://localhost:3000/?hosted=1`. With `--mock` instead it needs no key.

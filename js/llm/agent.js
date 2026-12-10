@@ -130,7 +130,7 @@ const NUDGE={role:"system",content:"You have not called a tool yet. If the citiz
 /* a statement about where something is or how to get there */
 const claimsPlace=t=>t.split(/(?<=[.!?])\s+/).some(s=>!/\?\s*$/.test(s)&&/\b(near|nearest|closest|next to|walk|metro station is|station is)\b|அருகில்|அருகே/i.test(s));
 /* does the library have something close to this message? */
-async function aboutCmrl(ctx){const[d]=await searchLibrary(ctx.text,false,ctx.signal);return d.s-.15*d.kw>=.35||d.kw>=.6}
+async function aboutCmrl(ctx){const[d]=await searchLibrary(ctx.text,false,ctx.signal);return HOSTED?d.kw>=.45:d.s-.15*d.kw>=.35||d.kw>=.6}
 async function qwenSearch(ctx,msgs){const call={name:"search_cmrl_website",args:{query:ctx.text}};return answer([{call,out:await runTool(call.name,call.args,ctx)}],ctx,msgs)}
 
 async function qwenTurn(ctx){
@@ -185,11 +185,14 @@ async function answer(todo,ctx,msgs){
     catch(e){if(e.kind==="stopped")throw e;qwenFailed(e)}
     finally{stop()}
   }
-  if(text){bot(`<p class="say">${fmt(await translateReply(text,lang))}</p>${docs.length?sources(docs):""}`);remember("assistant",text)}
+  if(text){bot(`<p class="say">${fmt(await translateReply(text,lang))}</p>${docs.length?sources(HOSTED?usedIn(text,docs):docs):""}`);remember("assistant",text)}
+  else if(docs.length&&HOSTED)quotePage(ctx.text,await searchLibrary(ctx.text,true,ctx.signal));   // in the citizen's own words
   else if(docs.length)quotePage(q,docs);
   else{bot(say("I don't know that station, or it isn't open yet. Which open station is nearest to you?","அந்த நிலையம் எனக்குத் தெரியவில்லை, அல்லது இன்னும் திறக்கப்படவில்லை. அருகிலுள்ள நிலையம் எது?"));remember("assistant","(Said the station is not known and asked for another)")}
   sugg(docs.length?[chips.trip(),chips.wtu(),chips.help()]:[chip(T("Find a station"),"find_station"),chips.trip(),chips.help()]);
 }
+/* Gemini reads 8 passages: link only the two closest to its answer */
+const usedIn=(text,docs)=>{const w=keywords(text);return docs.map(d=>[keywordScore(w,(d.t+" "+d.x).toLowerCase()),d]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1])};
 const sources=docs=>{const by=new Map(docs.map(d=>[d.u,d.t]));return`<div class="src" data-kind="doc"><i class="dot d-doc"></i><span>${L("From CMRL pages","CMRL பக்கங்கள்")} (${KB_DATE}): ${[...by].map(([u,t])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}</span></div>`};
 /* no Qwen: quote the best page, or say nothing was found */
 function quotePage(q,docs){
