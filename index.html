@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home | CMRL – with Metro Nanban (prototype)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Overpass:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/bot.css">
+</head>
+<body>
+<div class="proto">Prototype for discussion with CMRL. Parking and crowd figures are live; trip planning and forms are simulated. <button class="qstat" id="qstat" aria-haspopup="dialog" aria-expanded="false"><i></i>Qwen: checking…</button> <button class="devtoggle" id="devToggle" aria-pressed="false"><span class="sw"></span>Show system calls</button></div>
+
+<div class="set" id="settings" role="dialog" aria-label="Qwen settings" hidden>
+  <form novalidate>
+    <b>Qwen settings</b><p class="state"></p>
+    <label>Ollama address<input name="url" inputmode="url" autocomplete="off" spellcheck="false"></label>
+    <label>Chat model<input name="chat" list="models" autocomplete="off" spellcheck="false"></label>
+    <label>Embedding model<input name="embed" list="models" autocomplete="off" spellcheck="false"></label>
+    <datalist id="models"></datalist>
+    <p class="err" role="alert"></p>
+    <div class="btnrow"><button class="btn solid" type="submit">Save and connect</button><button class="btn" type="button" data-reset>Use defaults</button><button class="btn" type="button" data-close>Close</button></div>
+    <p class="state">Cloud models can't be used: they send data outside TNEGA.</p>
+  </form>
+</div>
+
+<div class="hp-util">
+  <a class="hp-skip" href="#main">Skip to main content</a>
+  <div class="hp-pills">
+    <a class="hp-pill b" href="tel:18604251515"><span class="ic">24</span>24/7 Helpline : 1860-425-1515</a>
+    <a class="hp-pill p" href="tel:155370"><span class="ic">♀</span>Women's Helpline : 155370</a>
+  </div>
+  <nav class="hp-links"><a href="#" id="siteTa" lang="ta">தமிழ்</a> / <a href="#" data-tool="start_complaint">Write to Us</a> / <a href="#" data-tool="report_lost_item">Lost &amp; Found</a> / <a href="#" data-tool="call_helpline">Contact Us</a></nav>
+</div>
+
+<header class="hp-head">
+  <div class="hp-emb" aria-hidden="true">GoI</div>
+  <div class="hp-brand">
+    <div class="hp-logo" aria-hidden="true">M</div>
+    <h1>CHENNAI METRO RAIL LIMITED</h1>
+    <p>ISO 9001:2015 and ISO 14001:2015 Certified</p>
+    <p>This Website Complies with WCAG 2.2 Level A &amp; AA Accessibility Standards</p>
+  </div>
+  <div class="hp-emb" aria-hidden="true">TN</div>
+</header>
+
+<nav class="hp-nav"><a class="on" href="#">Home</a><a href="#">About Us ▾</a><a href="#">Project Profile ▾</a><a href="#">Passenger Info ▾</a><a href="#">Media ▾</a><a href="#">Tender ▾</a><a href="#">Environment ▾</a><a href="#">Social ▾</a><a href="#">Technology</a><a href="#">Business Development</a><a href="#">Vigilance ▾</a><a href="#">RTI</a><a href="#">Careers</a></nav>
+
+<main id="main" class="hp-main">
+  <section class="hp-banner">
+    <div class="hp-hero"><img src="https://chennaimetrorail.org/wp-content/uploads/2024/03/cmrl-banner.jpg" alt="Chennai Metro elevated line" onerror="this.remove()"></div>
+    <div class="hp-tiles">
+      <a class="hp-tile" href="#" data-ask="What can I find in Commuters Corner?"><img src="https://chennaimetrorail.org/wp-content/themes/CMRL%20-%20English/cmrl-assets/images/icons/commuters-corner.png" alt="" onerror="this.remove()"><span>Commuters Corner</span></a>
+      <a class="hp-tile alt" href="#"><img src="https://chennaimetrorail.org/wp-content/themes/CMRL%20-%20English/cmrl-assets/images/icons/project-status.png" alt="" onerror="this.remove()"><span>Project Status</span></a>
+      <a class="hp-tile alt" href="#" data-tool="rti_jobs_tenders" data-args='{"topic":"tenders"}'><img src="https://chennaimetrorail.org/wp-content/themes/CMRL%20-%20English/cmrl-assets/images/icons/tender.png" alt="" onerror="this.remove()"><span>Tender</span></a>
+      <a class="hp-tile" href="#"><img src="https://chennaimetrorail.org/wp-content/themes/CMRL%20-%20English/cmrl-assets/images/icons/commercial-space.png" alt="" onerror="this.remove()"><span>Business Development</span></a>
+      <a class="hp-tile" href="#"><img src="https://chennaimetrorail.org/wp-content/themes/CMRL%20-%20English/cmrl-assets/images/icons/technology.png" alt="" onerror="this.remove()"><span>Technology</span></a>
+      <a class="hp-tile alt" href="#" data-tool="rti_jobs_tenders" data-args='{"topic":"jobs"}'><span>Careers</span></a>
+    </div>
+  </section>
+
+  <div class="hp-notice"><b>PUBLIC NOTICE</b><div class="hp-marq"><span>It has come to our notice that some unscrupulous elements are trying to mislead the candidates / public by spreading false details regarding job opportunities in CMRL. CMRL recruits only through its official website.</span></div></div>
+
+  <section class="hp-info">
+    <div class="hp-hub">
+      <div class="hp-hubh">Passenger's Hub</div>
+      <a href="#" class="hp-hubi c1">Mobile Applications</a>
+      <a href="#" class="hp-hubi c2" data-tool="trip_form">Travel Planner</a>
+      <a href="#" class="hp-hubi c3">Latest Updates</a>
+    </div>
+    <div class="hp-ask">
+      <h2>Ask Metro Nanban</h2>
+      <p>Plan a trip, check parking, raise a complaint or find a lost item, in Tamil or English.</p>
+      <div class="hp-q">
+        <button data-ask="I'm at Vadapalani, how do I reach the Airport?">I'm at Vadapalani, how do I reach the Airport?</button>
+        <button data-ask="Guindy-la car park pannalama? Idam irukka?">Guindy-la car park pannalama? Idam irukka?</button>
+        <button data-ask="Is the metro crowded right now?">Is the metro crowded right now?</button>
+        <button data-ask="கடைசி ரயில் எத்தனை மணிக்கு?" lang="ta">கடைசி ரயில் எத்தனை மணிக்கு?</button>
+        <button data-ask="The AFC gate took my money but didn't open, I want to complain">The AFC gate took my money but didn't open</button>
+        <button data-ask="I left my bag in the train at Alandur today">I left my bag in the train at Alandur today</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="hp-stations">
+    <div class="hp-sth">Station Information</div>
+    <div class="hp-stb">
+      <div class="hp-tabs" role="tablist"><button class="on b" data-line="blue">Blue Line (Corridor 1)</button><button class="g" data-line="green">Green Line (Corridor 2)</button><button class="y" data-line="yellow">Yellow Line (Corridor 4)</button></div>
+      <p class="hp-hint">Tap a station to see its entrances, facilities and parking.</p>
+      <div class="hp-track" id="track"></div>
+    </div>
+  </section>
+
+  <section class="hp-fac"><button>Road Diversion</button><button>Ticketing Facilities</button><button>Passenger Facilities</button><button data-tool="feeder_bus" data-label="Feeder buses">Metro Connect</button><button>Corridor 3</button><button>Corridor 4</button><button>Corridor 5</button></section>
+</main>
+
+<footer class="hp-foot">© 2026 Chennai Metro Rail Limited. All Rights Reserved · Concept mock-up</footer>
+
+<aside class="dev" id="dev" hidden aria-label="System calls">
+  <header><b>What the assistant called</b><span id="devCount">0</span></header>
+  <div class="lg" id="devLog"><div class="empty">Ask something. Each feed, CMRL system or page the assistant uses will appear here.</div></div>
+</aside>
+
+<button class="launch" id="launch"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/></svg>Ask Metro Nanban<span class="hint2">Need help? Ask in <span lang="ta">தமிழ்</span> or English</span></button>
+
+<section class="bot" id="bot" hidden aria-label="Metro Nanban assistant">
+  <div class="board">
+    <div class="emb"><span>M</span></div>
+    <div class="ttl"><b>Metro Nanban</b><span lang="ta">மெட்ரோ நண்பன்</span></div>
+    <div class="lng" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="ta" aria-pressed="false" lang="ta">தமிழ்</button></div>
+    <button class="hb" id="homeB" title="Start again" aria-label="Start again"></button>
+    <button class="hb" id="fullB" title="Expand" aria-label="Expand"></button>
+    <button class="hb" id="closeB" title="Close" aria-label="Close"></button>
+  </div>
+  <div class="lines" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="conv" id="conv" aria-live="polite"></div>
+  <div class="sugg" id="sugg"></div>
+  <div class="cmp">
+    <div class="field">
+      <button class="ib" id="mic" title="Speak" aria-label="Speak"></button>
+      <input id="inp" placeholder="Where do you want to go?" autocomplete="off" maxlength="600" aria-label="Message">
+      <button class="ib go" id="send" title="Send" aria-label="Send"></button>
+    </div>
+    <div class="foot" id="foot">Answers use CMRL's website and live feeds · Helpline 1860-425-1515</div>
+  </div>
+</section>
+
+<!-- Plain scripts in load order, so the page also works as a local file -->
+<script src="js/config.local.js"></script><!-- optional, not in git: see README -->
+<script src="js/config.js"></script>
+<script src="js/data/stations.js"></script>
+<script src="js/data/areas.js"></script>
+<script src="js/data/fare_matrix.js"></script>
+<script src="js/data/fares.js"></script>
+<script src="js/data/tariffs.js"></script>
+<script src="js/data/station_info.js"></script>
+<script src="js/data/snapshots.js"></script>
+<script src="js/data/library.js"></script>
+<script src="js/engine/route.js"></script>
+<script src="js/ui/i18n.js"></script>
+<script src="js/ui/dom.js"></script>
+<script src="js/ui/devpanel.js"></script>
+<script src="js/engine/cmrl_api.js"></script>
+<script src="js/tools/registry.js"></script>
+<script src="js/tools/trip.js"></script>
+<script src="js/tools/parking.js"></script>
+<script src="js/tools/parking_charges.js"></script>
+<script src="js/tools/crowd.js"></script>
+<script src="js/tools/timings.js"></script>
+<script src="js/tools/tickets.js"></script>
+<script src="js/tools/safety.js"></script>
+<script src="js/tools/info.js"></script>
+<script src="js/tools/station.js"></script>
+<script src="js/tools/lines.js"></script>
+<script src="js/tools/forms.js"></script>
+<script src="js/tools/search.js"></script>
+<script src="js/llm/ollama.js"></script>
+<script src="js/llm/library.js"></script>
+<script src="js/llm/rules.js"></script>
+<script src="js/llm/agent.js"></script>
+<script src="js/ui/welcome.js"></script>
+<script src="js/ui/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

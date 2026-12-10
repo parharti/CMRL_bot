@@ -1,0 +1,10 @@
+# server address of this computer
+js/config.local.js
+# internal notes, and screenshots that show the server address
+docs/
+screenshots/
+# rebuilt by tools/build_library.py
+tools/.cache/
+__pycache__/
+*.pyc
+.claude/
