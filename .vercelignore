@@ -1,0 +1,7 @@
+tests/
+tools/
+docs/
+screenshots/
+README.md
+js/config.local.js
+.env*

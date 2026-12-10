@@ -111,3 +111,6 @@ body{font-family:Inter,"Noto Sans Tamil",system-ui,sans-serif;background:#fff}
 .set .err{margin:8px 0 0}
 .err{color:var(--red);font-size:13px;font-weight:600}
 .err:empty{display:none}
+/* public demo */
+.hosted .proto{position:sticky;top:0;z-index:30;background:#B42318;color:#fff;font-size:15px;font-weight:600;padding:10px 14px}
+.hosted .proto button{font-weight:500;color:#1B2340}

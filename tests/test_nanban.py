@@ -364,6 +364,31 @@ def works_from_localhost(b, m):
     try: a = App(b, m.url, f"http://localhost:{s.server_port}/index.html").online(); a.ask("Vadapalani to Airport"); expect(a.idle().locator(".trip")).to_be_visible(); return a
     finally: s.shutdown()
 
+@test
+def hosted_demo_uses_gemini_safely(b, m):
+    """The public demo: key stays on the server, no Ollama, sample-only forms, clear notice. Needs Node"""
+    import os, subprocess, urllib.error, urllib.request
+    with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
+    srv = subprocess.Popen(["node", str(ROOT / "tests/hosted_server.js"), "--mock"], env={**os.environ, "PORT": str(port)}, stdout=subprocess.PIPE, text=True); srv.stdout.readline(); base = f"http://localhost:{port}"
+    def post(body, origin):
+        try: return urllib.request.urlopen(urllib.request.Request(base + "/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json", **({"Origin": origin} if origin else {})})).status
+        except urllib.error.HTTPError as e: return e.code
+    try:
+        a = App(b, m.url, base + "/?hosted=1"); p = a.page; urls = []; p.on("request", lambda r: urls.append(r.url))
+        expect(p.locator("#qstat")).to_contain_text("Gemini connected"); expect(p.locator(".proto")).to_contain_text("not the official Chennai Metro website"); assert "ISO 9001" not in p.locator(".hp-head").inner_text()
+        a.ask("Vadapalani to Airport"); expect(a.idle().locator(".stn.ix")).to_contain_text("Alandur")
+        a.ask("my number is 9876543210, can I bring luggage"); r = a.idle(); expect(r).to_contain_text("25 kg"); assert "hidden reasoning" not in r.inner_text()
+        a.ask("invent a station"); assert "is T. Nagar on" not in a.idle().inner_text()
+        a.ask("The gate took my money"); f = a.idle().locator("form"); expect(f.locator("[name=m]")).to_have_value("9000000000"); expect(f.locator("[name=m]")).not_to_be_editable(); f.locator("[type=submit]").click(); expect(p.locator(".done .ref")).to_be_visible()
+        a.ask("broken Egmore to Guindy"); expect(a.idle().locator(".trip")).to_be_visible(); expect(p.locator("#qstat")).to_contain_text("Gemini offline")
+        sent = json.loads(urllib.request.urlopen(base + "/_seen").read()); assert all(x["key"] == "mock-key" and "mock-key" not in x["url"] for x in sent)
+        assert "9876543210" not in json.dumps(sent) and "9000000000" not in json.dumps(sent) and not any("11434" in u or m.url in u for u in urls); assert not m.requests
+        ok = {"messages": [{"role": "system", "content": "x"}, {"role": "user", "content": "hi"}]}
+        assert post(ok, None) == 403 and post(ok, "https://other.example") == 403 and post({"messages": []}, base) == 400 and post({"messages": [ok["messages"][0], {"role": "user", "content": "x" * 200000}]}, base) == 400
+        assert 429 in [post(ok, base) for _ in range(16)]
+        return a
+    finally: srv.kill()
+
 def launch(p):
     for ch in ("msedge", "chrome", None):
         try: return p.chromium.launch(channel=ch) if ch else p.chromium.launch()

@@ -6,6 +6,7 @@
     $("models").innerHTML=qwen.models.filter(m=>!modelBlocked(m)).map(m=>`<option value="${esc(m)}">`).join("");
     box.querySelector(".state").textContent=qwen.online?"Connected.":qwen.hint?`Offline: ${qwen.why}. To fix it, ${qwen.hint} and restart Ollama.`:`Offline: ${qwen.why}.`;
     f.elements.url.focus()};
+  if(HOSTED){pill.removeAttribute("aria-haspopup");pill.style.cursor="default";return}
   pill.onclick=()=>show(box.hidden);
   box.querySelector("[data-close]").onclick=()=>{show(false);pill.focus()};
   box.onkeydown=e=>{if(e.key==="Escape"){show(false);pill.focus()}};

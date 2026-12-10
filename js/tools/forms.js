@@ -11,7 +11,13 @@ const contactMiss=f=>[!val(f,"n")&&T("Name"),!/^[6-9]\d{9}$/.test(val(f,"m"))&&L
 const simNote=()=>L("Demo: nothing is sent to CMRL yet. Your details aren't saved or shown to the AI.","மாதிரி: CMRL-க்கு எதுவும் அனுப்பப்படவில்லை. உங்கள் விவரம் சேமிக்கப்படாது, AI-க்கும் காட்டப்படாது.");
 const fill=(f,o)=>Object.entries(o).forEach(([k,v])=>{f.elements[k].value=v});
 /* check, lock, send, then blank out the personal fields */
+/* Public demo: the personal fields hold sample details and cannot be typed in */
+const SAMPLE={n:"Sample Person",m:"9000000000",e:"sample@example.com",ref:"SAMPLE-1234",i:"Sample ID",ad:"Sample address, Chennai"};
 function onSend(f,missing,send){
+  if(HOSTED){
+    Object.entries(SAMPLE).forEach(([k,v])=>{const x=f.elements[k];if(x){x.value=v;x.readOnly=true;x.autocomplete="off"}});f.querySelector("[data-demo]")?.remove();
+    f.querySelector(".priv").textContent=L("Demo: the contact details are samples and can't be changed. Nothing is sent to CMRL. For a real complaint, call ","மாதிரி: தொடர்பு விவரங்கள் மாதிரி மட்டுமே. CMRL-க்கு எதுவும் அனுப்பப்படாது. உண்மையான புகாருக்கு ")+HELPLINE;
+  }
   f.onsubmit=async e=>{
     e.preventDefault();if(f.dataset.busy)return;
     const m=missing().filter(Boolean);formError(f,m);if(m.length)return;

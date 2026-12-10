@@ -1,5 +1,9 @@
 /* Settings. Plain scripts, not ES modules, because index.html must also work when opened as a local file. */
 const DEFAULTS={ollamaUrl:"http://localhost:11434",chatModel:"qwen3.8:27b",embedModel:"nomic-embed-text-v2-moe:latest",...(window.MN_LOCAL||{})};
+/* The public demo on https (Vercel) uses Gemini through api/chat.js and never looks for Ollama. Opened as a file or from http://localhost it uses Qwen only.
+   http://localhost/?hosted=1 tries the public demo on this computer. */
+const HOSTED=location.protocol==="https:"||location.protocol==="http:"&&/^(localhost|127[.]0[.]0[.]1)$/.test(location.hostname)&&new URLSearchParams(location.search).get("hosted")==="1";
+const aiName=t=>HOSTED?String(t).replace(/Qwen/g,"Gemini"):t;
 const CFG={
   ...DEFAULTS,
   chatTimeoutMs:120000,        // then fall back to the built-in rules
@@ -26,7 +30,7 @@ const cleanUrl=u=>u.trim().replace(/\/+$/,"");
 function applySettings(s){
   for(const k of Object.keys(DEFAULTS))if(typeof s?.[k]==="string"&&s[k].trim()&&!(k!=="ollamaUrl"&&modelBlocked(s[k])))CFG[k]=k==="ollamaUrl"?cleanUrl(s[k]):s[k].trim();
 }
-applySettings(store.get("mn_settings",{}));
+if(HOSTED)Object.assign(CFG,{ollamaUrl:"",chatModel:"Gemini",chatTimeoutMs:45000});else applySettings(store.get("mn_settings",{}));
 
 const SITE="https://chennaimetrorail.org";
 const LINK={

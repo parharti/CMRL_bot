@@ -10,7 +10,7 @@ async function ollama(path,{body,timeoutMs=CFG.checkTimeoutMs,signal}={}){
   if(CFG.debug)console.log(`[ollama] → ${path}`,body?{...body,input:body.input&&`${body.input.length} text(s)`,tools:body.tools&&`${body.tools.length} tools`}:"");
   try{
     const r=await fetch(CFG.ollamaUrl+path,{signal:c.signal,...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})});
-    if(!r.ok)throw new QwenError("http",r.status===404?"model not found":"HTTP "+r.status);
+    if(!r.ok)throw new QwenError("http",r.status===404?"model not found":r.status===429?"too many questions, try again in a minute":"HTTP "+r.status);
     const j=await r.json(),ms=Math.round(performance.now()-t0);
     if(CFG.debug)console.log(`[ollama] ← ${path} ${ms} ms`,{load_ms:Math.round((j.load_duration||0)/1e6),prompt_tokens:j.prompt_eval_count,prompt_ms:Math.round((j.prompt_eval_duration||0)/1e6),reply_tokens:j.eval_count,reply_ms:Math.round((j.eval_duration||0)/1e6),message:j.message});
     return{j,ms};
@@ -43,8 +43,8 @@ async function embed(texts,signal){
 function setStatus(ok,why="",hint=""){
   qwen.online=ok;qwen.why=why;qwen.hint=hint;const p=$("qstat");
   p.className="qstat "+(ok?"on":why==="checking"?"":"off");
-  p.innerHTML=`<i></i>${ok?`Qwen connected · ${esc(CFG.chatModel)}`:why==="checking"?"Qwen: checking…":`Qwen offline · built-in rules (${esc(hint||why)})`}`;
-  p.title=hint?`${why}. ${hint}, then restart Ollama.`:"Change the Ollama address or model";
+  p.innerHTML=aiName(`<i></i>${ok?`Qwen connected · ${esc(CFG.chatModel)}`:why==="checking"?"Qwen: checking…":`Qwen offline · built-in rules (${esc(hint||why)})`}`);
+  p.title=hint?`${why}. ${hint}, then restart Ollama.`:HOSTED?"Questions are sent to Google Gemini":"Change the Ollama address or model";
 }
 /* The server answers but refuses this page: a normal fetch fails while an opaque one works */
 async function corsBlocked(url){
@@ -56,6 +56,10 @@ const warm=timeoutMs=>ollama("/api/generate",{timeoutMs,body:{model:CFG.chatMode
 let checkNo=0;
 async function checkQwen(){
   const n=++checkNo,url=CFG.ollamaUrl,done=(...a)=>{if(n===checkNo){setStatus(...a);qwen.checked=true}};
+  if(HOSTED){
+    try{const{j}=await ollama("/api/chat");CFG.chatModel=String(j.model||"Gemini");return done(!!j.ready,j.ready?"":"no key set")}
+    catch(e){return done(false,e.message)}
+  }
   try{
     const{j,ms}=await ollama("/api/tags");if(n!==checkNo)return;
     qwen.models=(j.models||[]).map(m=>m.name);
@@ -70,5 +74,5 @@ async function checkQwen(){
   }
 }
 /* call after a failed chat, before falling back to the rules */
-function qwenFailed(e){qwen.probe=e.kind==="timeout";setStatus(false,e.message);if(e.kind!=="timeout")checkQwen()}
+function qwenFailed(e){if(HOSTED){setStatus(false,e.message);return}qwen.probe=e.kind==="timeout";setStatus(false,e.message);if(e.kind!=="timeout")checkQwen()}
 setInterval(()=>{if(!qwen.online&&qwen.checked&&!document.hidden)checkQwen()},CFG.recheckMs);

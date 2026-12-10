@@ -22,7 +22,7 @@ async function libraryVectors(signal){
 }
 async function searchLibrary(q,offline,signal){
   const t0=performance.now(),words=keywords(q),kw=kbLow.map(l=>keywordScore(words,l));let s=kw,how="keywords only";
-  if(!offline){
+  if(!offline&&!HOSTED){
     try{const V=await libraryVectors(signal),[e]=await embed(["search_query: "+q],signal),n=norm(e);
       if(e.length!==V[0].v.length)throw new Error("vector sizes differ");
       s=V.map((d,i)=>e.reduce((t,x,k)=>t+x*d.v[k],0)/(n*d.n)+.15*kw[i]);how="meaning + keywords"}

@@ -119,7 +119,7 @@ async function rulesTurn(ctx){
 }
 
 /* typing line with elapsed seconds */
-function thinking(en,ta){const t0=Date.now(),label=()=>{const s=Math.round((Date.now()-t0)/1000);return L(en,ta)+(s?` ${s}s`:"")},w=waiting(label()),i=setInterval(()=>w.text(label()),1000);return()=>{clearInterval(i);w.remove()}}
+function thinking(en,ta){const t0=Date.now(),label=()=>{const s=Math.round((Date.now()-t0)/1000);return aiName(L(en,ta))+(s?` ${s}s`:"")},w=waiting(label()),i=setInterval(()=>w.text(label()),1000);return()=>{clearInterval(i);w.remove()}}
 
 /* ---------- Qwen answered without a tool. Show it only if it is small talk, a question back, or not about the metro ---------- */
 const GAVE_UP=/(can['’]?t|cannot|couldn['’]?t|could not|don['’]?t|do not|didn['’]?t) (find|know|have (any )?information)|கண்டுபிடிக்க முடியவில்லை|தெரியவில்லை|தகவல் இல்லை/i;

@@ -1,6 +1,7 @@
 /* "Show system calls": what the assistant called, newest first. Never log what a citizen types into a form. */
 let nCalls=0;
 function log(kind,title,code,why){
+  title=aiName(title);why=aiName(why||"");
   nCalls++;$("devCount").textContent=nCalls+(nCalls===1?" call":" calls");
   const lg=$("devLog");if(nCalls===1)lg.innerHTML="";
   const e=document.createElement("div");e.className="e";e.dataset.kind=kind;

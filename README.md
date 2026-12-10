@@ -149,3 +149,17 @@ To add Google Pay, put CMRL's official link in `LINK.gpay` in `js/config.js`. Th
 ## Areas and station names
 
 Code, not Qwen, decides what is a station. `js/data/areas.js` holds the middle of 51 Chennai areas without a station of their own (from OpenStreetMap, written by `tools/build_areas.py`; add names there). The page works out the nearest stations, corrects small spelling slips, and drops any Qwen sentence that makes a station out of an area or an unknown name.
+
+## Public demo on Vercel (Gemini)
+
+On https the page runs as a public demo: Gemini instead of Qwen, a red "not the official website" notice, sample-only contact details in the forms, and hidden from search engines. The office version, opened as a file or from `http://localhost`, uses Qwen only and never Gemini.
+
+**Questions typed in the public demo go to Google.** Get TNEGA's approval first.
+
+1. Create a key in Google AI Studio. Set a quota or budget for it there: the limits in `api/chat.js` slow abuse but do not cap the bill.
+2. In Vercel, import the repository. Framework Preset: Other. Leave the build settings empty.
+3. Under Environment Variables add `GEMINI_API_KEY` with the key, then deploy. `GEMINI_MODEL` is optional (default `gemini-3.8-flash`). After changing a variable, redeploy.
+
+Never put the key in the code, in GitHub or in a chat. Without a key, or if Gemini fails, the built-in rules answer. Website search uses keywords only, because search by meaning needs the Ollama server.
+
+Try it on this computer: put `GEMINI_API_KEY=...` in a file called `.env.local` (git ignores it), run `node --env-file=.env.local tests/hosted_server.js` and open `http://localhost:3000/?hosted=1`. With `--mock` instead it needs no key.
