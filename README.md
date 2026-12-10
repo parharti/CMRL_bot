@@ -158,9 +158,11 @@ On https the page runs as a public demo: Gemini instead of Qwen, a "concept mock
 
 1. Create a key in Google AI Studio. Set a quota or budget for it there: the limits in `api/chat.js` slow abuse but do not cap the bill.
 2. In Vercel, import the repository. Framework Preset: Other. Leave the build settings empty.
-3. Under Environment Variables add `GEMINI_API_KEY` with the key, then deploy. `GEMINI_MODEL` is optional (default `gemini-3.8-flash`). After changing a variable, redeploy.
+3. Under Environment Variables add `GEMINI_API_KEY` with the key, then deploy. `GEMINI_MODEL` is optional (default `gemini-3.5-flash-lite`, the fastest). After changing a variable, redeploy.
 
 To see the connection status and system calls on the public demo, add `?debug=1` to the address.
+
+Plain station, trip, parking and timing questions are answered without Gemini. If Gemini takes over 12 seconds, the built-in rules answer.
 
 Never put the key in the code, in GitHub or in a chat. Without a key, or if Gemini fails, the built-in rules answer. Search by meaning needs the Ollama server, so here Gemini chooses the search words (a cat becomes "pets, animals") and reads the 8 best passages.
 

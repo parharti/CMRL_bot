@@ -7,7 +7,7 @@
 
 Uses the installed Edge or Chrome. If there is neither, run: playwright install chromium
 """
-import functools, http.server, json, pathlib, re, socket, sys, threading, traceback
+import functools, http.server, json, pathlib, re, socket, sys, threading, time, traceback
 from playwright.sync_api import sync_playwright, expect
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from mock_ollama import Mock, ROOT
@@ -378,13 +378,18 @@ def hosted_demo_uses_gemini_safely(b, m):
     try:
         a = App(b, m.url, base + "/?hosted=1"); p = a.page; urls = []; p.on("request", lambda r: urls.append(r.url))
         expect(p.locator("#qstat")).to_contain_text("Gemini connected"); expect(p.locator(".proto")).to_be_hidden(); expect(p.locator(".hp-brand")).to_contain_text("Concept mock-up"); expect(p.locator("#foot")).to_contain_text("Demo, not CMRL"); assert "ISO 9001" not in p.locator(".hp-head").inner_text()
+        assert p.evaluate("""()=>['en','ta'].map(l=>{setLang(l);const stop=thinking("Qwen is thinking…","Qwen யோசிக்கிறது…"),t=conv.lastElementChild.innerText;stop();return t}).join()""").count("AI ") == 2; p.evaluate("setLang('en')")
         a.ask("Vadapalani to Airport"); expect(a.idle().locator(".stn.ix")).to_contain_text("Alandur")
+        for q in ("nearest station to nandnam", "where is Guindy station", "parking at Alandur", "last train", "i want to go to LIC"): a.ask(q); a.idle()
+        assert json.loads(urllib.request.urlopen(base + "/_seen").read()) == [], "plain questions must not wait for Gemini"
+        assert p.evaluate("""['nearest metro to Egmore with parking','Guindy','is there a lift at Guindy and is it working','can I take my cat from Egmore to Guindy','parking there','cheapest way to reach Egmore with 5 kids'].filter(q=>{st.pending=null;return plainQuestion(q)})""") == []
         a.ask("my number is 9876543210, can I bring luggage"); r = a.idle(); expect(r).to_contain_text("25 kg"); assert "hidden reasoning" not in r.inner_text()
         a.ask("is my cat allowed in the metros atation"); r = a.idle(); expect(r).to_contain_text("pets are not allowed"); expect(r.locator(".src")).to_contain_text("DONT"); assert r.locator(".src a").count() <= 2
         a.ask("invent a station"); assert "is T. Nagar on" not in a.idle().inner_text()
         a.ask("The gate took my money"); f = a.idle().locator("form"); expect(f.locator("[name=m]")).to_have_value("9000000000"); expect(f.locator("[name=m]")).not_to_be_editable(); f.locator("[type=submit]").click(); expect(p.locator(".done .ref")).to_be_visible()
         a.ask("broken Egmore to Guindy"); expect(a.idle().locator(".trip")).to_be_visible(); expect(p.locator("#qstat")).to_contain_text("HTTP 500 INTERNAL"); assert "12345" not in p.content()
         a.ask("is my cat allowed in the metros atation"); expect(a.idle()).to_contain_text("Don’t bring pets")  # Gemini down: the rules quote the page
+        p.evaluate("setStatus(true)"); t0 = time.time(); a.ask("please answer slowly about my cat"); expect(a.page.locator("#qstat")).to_contain_text("took over 12 seconds", timeout=16000); a.idle(); assert time.time() - t0 < 16
         sent = json.loads(urllib.request.urlopen(base + "/_seen").read()); assert all(x["key"] == "mock-key" and "mock-key" not in x["url"] for x in sent)
         assert "9876543210" not in json.dumps(sent) and "9000000000" not in json.dumps(sent) and not any("11434" in u or m.url in u for u in urls); assert not m.requests
         ok = {"messages": [{"role": "system", "content": "x"}, {"role": "user", "content": "hi"}]}

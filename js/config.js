@@ -30,7 +30,7 @@ const cleanUrl=u=>u.trim().replace(/\/+$/,"");
 function applySettings(s){
   for(const k of Object.keys(DEFAULTS))if(typeof s?.[k]==="string"&&s[k].trim()&&!(k!=="ollamaUrl"&&modelBlocked(s[k])))CFG[k]=k==="ollamaUrl"?cleanUrl(s[k]):s[k].trim();
 }
-if(HOSTED)Object.assign(CFG,{ollamaUrl:"",chatModel:"Gemini",chatTimeoutMs:45000});else applySettings(store.get("mn_settings",{}));
+if(HOSTED)Object.assign(CFG,{ollamaUrl:"",chatModel:"Gemini",chatTimeoutMs:15000});else applySettings(store.get("mn_settings",{}));
 
 const SITE="https://chennaimetrorail.org";
 const LINK={

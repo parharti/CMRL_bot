@@ -99,6 +99,8 @@ function ask(text,intent){
     if(safety){log("off","Safety fast path","women_safety","Shown at once, without waiting for Qwen");return runIntent({tool:"women_safety"},ctx)}
     await before;if(ctl.signal.aborted)return;
     if(intent)return runIntent(intent,ctx);
+    const plain=HOSTED&&plainQuestion(ctx.raw);
+    if(plain){log("off","Plain question, answered at once",`${plain.tool} ${JSON.stringify(plain.args)}`,"Qwen not needed");return runIntent(plain,ctx)}
     return qwen.online?qwenTurn(ctx):rulesTurn(ctx);
   };
   const done=work().catch(e=>{if(e.kind==="stopped")return;console.error(e);log("cache","Something failed",e.message,"");sorry()});
@@ -119,7 +121,7 @@ async function rulesTurn(ctx){
 }
 
 /* typing line with elapsed seconds */
-function thinking(en,ta){const t0=Date.now(),label=()=>{const s=Math.round((Date.now()-t0)/1000);return aiName(L(en,ta))+(s?` ${s}s`:"")},w=waiting(label()),i=setInterval(()=>w.text(label()),1000);return()=>{clearInterval(i);w.remove()}}
+function thinking(en,ta){const t0=Date.now(),label=()=>{const s=Math.round((Date.now()-t0)/1000);return(HOSTED?L(en,ta).replace("Qwen","AI"):L(en,ta))+(s?` ${s}s`:"")},w=waiting(label()),i=setInterval(()=>w.text(label()),1000);return()=>{clearInterval(i);w.remove()}}
 
 /* ---------- Qwen answered without a tool. Show it only if it is small talk, a question back, or not about the metro ---------- */
 const GAVE_UP=/(can['’]?t|cannot|couldn['’]?t|could not|don['’]?t|do not|didn['’]?t) (find|know|have (any )?information)|கண்டுபிடிக்க முடியவில்லை|தெரியவில்லை|தகவல் இல்லை/i;

@@ -1,8 +1,10 @@
 /* Vercel function, used only by the hosted demo. The browser sends the same body it would send to Ollama;
    this adds the Gemini key, calls Google and answers in Ollama's format. Nothing is stored or logged here.
    Environment variables in Vercel: GEMINI_API_KEY (required), GEMINI_MODEL (optional). Never put the key in the code. */
-const MODEL = () => process.env.GEMINI_MODEL || "gemini-3.8-flash";
+/* Flash-Lite is Google's fastest. It only has to pick a tool or reword a passage, so it thinks as little as the model allows. */
+const MODEL = () => process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
+const WAIT = 12000;   // then the page answers with its built-in rules
 const LIMIT = { perMinute: 15, perDay: 150, allPerDay: 1000, bytes: 150000, messages: 24, tools: 30 };
 
 /* Counts live in this copy of the function only, so this slows abuse but does not cap the bill. Set a quota in Google too. */
@@ -28,7 +30,7 @@ function toGemini({ messages, tools }) {
     else add("user", t);
   }
   if (contents[0]?.role !== "user") contents.unshift({ role: "user", parts: [{ text: "(conversation continues)" }] });
-  const body = { systemInstruction: { parts: [{ text: String(first.content) }] }, contents, generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "low" } } };
+  const body = { systemInstruction: { parts: [{ text: String(first.content) }] }, contents, generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: /flash-lite/.test(MODEL()) ? "minimal" : "low" } } };
   if (tools?.length) body.tools = [{ functionDeclarations: tools.map(({ function: f }) => ({ name: f.name, description: f.description, ...(Object.keys(f.parameters?.properties || {}).length ? { parameters: f.parameters } : {}) })) }];
   return body;
 }
@@ -65,10 +67,10 @@ module.exports = async (req, res) => {
   if (!valid(body)) return send(400, { error: "bad request" });
   if (tooMany(String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "?").split(",")[0].trim())) return send(429, { error: "too many questions" });
   try {
-    const r = await fetch(`${API}${encodeURIComponent(MODEL())}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(toGemini(body)), signal: AbortSignal.timeout(40000) });
+    const r = await fetch(`${API}${encodeURIComponent(MODEL())}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(toGemini(body)), signal: AbortSignal.timeout(WAIT) });
     if (!r.ok) { const why = await reason(r); console.error(why); return send(r.status === 429 ? 429 : 502, { error: why }); }
     const j = await r.json(), out = fromGemini(j);
     if (!out.message.content && !out.message.tool_calls.length) { const why = `empty reply ${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || ""}`.trim(); console.error(why); return send(502, { error: why }); }
     return send(200, out);
-  } catch (e) { console.error("Gemini", e.name); return send(502, { error: "Gemini did not answer" }); }
+  } catch (e) { console.error("Gemini", e.name); return e.name === "TimeoutError" ? send(504, { error: `Gemini took over ${WAIT / 1000} seconds` }) : send(502, { error: "Gemini did not answer" }); }
 };

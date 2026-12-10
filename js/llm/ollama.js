@@ -26,7 +26,7 @@ async function qwenChat(messages,{tools,signal,why}={}){
   const line=`POST ${CFG.ollamaUrl}/api/chat  model ${CFG.chatModel}`;
   try{
     const send=()=>ollama("/api/chat",{signal,timeoutMs:CFG.chatTimeoutMs,body:{model:CFG.chatModel,stream:false,think:false,keep_alive:CFG.keepAlive,options:{temperature:CFG.temperature},messages,...(tools?{tools}:{})}});
-    const{j,ms}=await send().catch(e=>{if(!/^HTTP 5/.test(e.message))throw e;log("cache","Qwen · "+e.message+", trying once more",line,"");return send()});
+    const{j,ms}=await send().catch(e=>{if(!/^HTTP 5(?!04)/.test(e.message))throw e;log("cache","Qwen · "+e.message+", trying once more",line,"");return send()});
     const m=j.message||{},calls=(m.tool_calls||[]).map(c=>{let a=c.function?.arguments;if(typeof a==="string"){try{a=JSON.parse(a)}catch(e){a={}}}return{name:c.function?.name,args:a&&typeof a==="object"?a:{},raw:c}});
     log("qwen","Qwen · "+(calls.length?"chose "+calls.map(c=>c.name).join(", "):"replied"),`${line}  ${ms} ms`,calls.length?"Arguments: "+JSON.stringify(calls.map(c=>c.args)):why||"Conversation reply, no tool needed");
     return{text:String(m.content||"").replace(/<think>[\s\S]*?<\/think>/g,"").trim(),calls};

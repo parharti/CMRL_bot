@@ -1,3 +1,16 @@
+/* Public demo: a question made only of station names and everyday trip, parking or timing words needs no AI, so it is answered at once.
+   Anything else, and a bare station name that may answer an earlier question, returns null and goes to the AI. */
+const NEAR_WORDS=/\b(nearest|closest|nearby|near|which)\b|அருகில்/gi;
+const PLAIN_WORDS=/\b(where|located|details?|about|facilities|info|address|parking|park|free|spaces?|available|last|first|timings?|any|there's|of|for|in|on|me|tell|show)\b/gi;
+function plainQuestion(raw){
+  const m=ruleMatch(raw);if(!m?.tool)return null;
+  const said=spell(raw),ends=[...findStations(said),...findAreas(said)],near=said.search(NEAR_WORDS)>-1,only=t=>onlyTrip(t);
+  if(m.tool==="plan_trip")return only(said)&&(ends.length>1||ends[0]?.o||ends[0]?.d||st.pending?.to||st.pending?.from)?m:null;
+  if(m.tool==="find_station")return m.args.place&&near&&only(said.replace(NEAR_WORDS," "))?m:null;
+  if(m.tool==="station_info"||m.tool==="get_parking"&&m.args.station)return ends.length===1&&only(said.replace(PLAIN_WORDS," "))?m:null;
+  if(m.tool==="get_train_timings")return!ends.length&&only(said.replace(PLAIN_WORDS," "))?m:null;
+  return null;
+}
 /* Built-in rules, used when Qwen cannot be reached. Same tools, chosen by keywords.
    ruleMatch(text) -> {tool,args}, {chat:"hello"|"thanks"}, or null (then the library is searched by keyword) */
 function ruleMatch(raw){
