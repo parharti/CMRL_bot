@@ -37,7 +37,20 @@ Never write a note in round brackets yourself; those are added by the system.
 Context now: ${notepad()}`;
 
 /* Hook for a translation service, e.g. Bhashini. Does nothing for now: Qwen writes its own Tamil. */
-async function translateReply(text,to){return text}
+/* Public demo only: Tamil replies through Sarvam, Gemini writes English. The office version leaves Tamil to Qwen. */
+const sarvam={ready:false};
+if(HOSTED)fetch("api/translate").then(r=>r.json()).then(j=>{sarvam.ready=!!j.ready}).catch(()=>{});
+async function translateReply(text,to){
+  if(!HOSTED||!sarvam.ready||to!=="ta"||isTamil(text)||text.length>1000)return text;
+  const t0=performance.now();
+  try{
+    const r=await fetch("api/translate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,to}),signal:AbortSignal.timeout(9000)});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.text)throw new Error(j.error||"HTTP "+r.status);
+    const same=(a,b)=>digitsIn(a).sort().join()===digitsIn(b).sort().join();
+    if(!same(text,j.text)){log("off","Sarvam translation not shown","a number changed","Showing the English reply");return text}
+    log("doc","Sarvam · translated into Tamil",`POST /api/translate  ${text.length} characters  ${Math.round(performance.now()-t0)} ms`,"mayura:v1");return j.text;
+  }catch(e){log("cache","Sarvam · "+e.message,"POST /api/translate","Showing the English reply");return text}
+}
 
 /* ---------- number guard: digits in Qwen's text must come from a tool result or from the citizen ---------- */
 const digitsIn=t=>(String(t).match(/\d[\d,]*(?:[.:]\d+)*/g)||[]).map(x=>x.replace(/,/g,"").replace(/\.0+$/,""));
@@ -172,7 +185,7 @@ async function qwenTurn(ctx){
 }
 
 /* Without this last line Qwen often tries another tool here, and Ollama then returns an empty reply or HTTP 500 */
-const inWords=ctx=>`Now answer the citizen in plain words from the tool result above, in at most 3 short sentences, in ${isTamil(ctx.raw)?"simple Tamil script":"English"}. Use only what the result says. Do not add travel advice, ways to get there, places or rules of your own. If it does not answer the question, say so and give the helpline 1860-425-1515. Do not call any tool.`;
+const inWords=ctx=>`Now answer the citizen in plain words from the tool result above, in at most 3 short sentences, in ${isTamil(ctx.raw)&&!(HOSTED&&sarvam.ready)?"simple Tamil script":"English"}. Use only what the result says. Do not add travel advice, ways to get there, places or rules of your own. If it does not answer the question, say so and give the helpline 1860-425-1515. Do not call any tool.`;
 /* put website passages or a tool error into words */
 async function answer(todo,ctx,msgs){
   const docs=todo.flatMap(f=>f.out.sources||[]),q=todo.find(f=>f.out.sources)?.out.query||ctx.text;

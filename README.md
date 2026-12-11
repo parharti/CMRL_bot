@@ -164,6 +164,8 @@ To see the connection status and system calls on the public demo, add `?debug=1`
 
 Plain station, trip, parking and timing questions are answered without Gemini. If Gemini takes over 12 seconds, the built-in rules answer.
 
+Tamil: add `SARVAM_API_KEY` too, and a reply to a citizen using the Tamil page is written in English by Gemini and turned into Tamil by Sarvam (`mayura:v1`, about ₹2 per 1,000 characters). If a number changes in translation, or Sarvam fails, the English reply is shown. Without the key, Gemini writes the Tamil itself.
+
 Never put the key in the code, in GitHub or in a chat. Without a key, or if Gemini fails, the built-in rules answer. Search by meaning needs the Ollama server, so here Gemini chooses the search words (a cat becomes "pets, animals") and reads the 8 best passages.
 
 Try it on this computer: put `GEMINI_API_KEY=...` in a file called `.env.local` (git ignores it), run `node --env-file=.env.local tests/hosted_server.js` and open `http://localhost:3000/?hosted=1`. With `--mock` instead it needs no key.

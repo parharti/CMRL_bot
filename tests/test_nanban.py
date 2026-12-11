@@ -390,7 +390,11 @@ def hosted_demo_uses_gemini_safely(b, m):
         a.ask("broken Egmore to Guindy"); expect(a.idle().locator(".trip")).to_be_visible(); expect(p.locator("#qstat")).to_contain_text("HTTP 500 INTERNAL"); assert "12345" not in p.content()
         a.ask("is my cat allowed in the metros atation"); expect(a.idle()).to_contain_text("Don’t bring pets")  # Gemini down: the rules quote the page
         p.evaluate("setStatus(true)"); t0 = time.time(); a.ask("please answer slowly about my cat"); expect(a.page.locator("#qstat")).to_contain_text("took over 12 seconds", timeout=16000); a.idle(); assert time.time() - t0 < 16
-        sent = json.loads(urllib.request.urlopen(base + "/_seen").read()); assert all(x["key"] == "mock-key" and "mock-key" not in x["url"] for x in sent)
+        p.evaluate("setStatus(true);pickLang('ta')"); a.ask("is my cat allowed in the metro"); r = a.idle(); expect(r.locator(".say")).to_contain_text("தமிழில்")
+        assert p.evaluate("translateReply('swap 25 kg','ta')") == "swap 25 kg"   # a number changed: keep English
+        assert p.evaluate("TILES.slice(0,3).map(t=>t[1]).join()") == "Fare calculator,Find a station,Plan a trip"
+        p.evaluate("pickLang('en')")
+        sent = json.loads(urllib.request.urlopen(base + "/_seen").read()); assert all(x["key"] in ("mock-key", "mock-sarvam") and "mock" not in x["url"] for x in sent) and any("sarvam" in x["url"] for x in sent)
         assert "9876543210" not in json.dumps(sent) and "9000000000" not in json.dumps(sent) and not any("11434" in u or m.url in u for u in urls); assert not m.requests
         ok = {"messages": [{"role": "system", "content": "x"}, {"role": "user", "content": "hi"}]}
         assert post(ok, None) == 403 and post(ok, "https://other.example") == 403 and post({"messages": []}, base) == 400 and post({"messages": [ok["messages"][0], {"role": "user", "content": "x" * 200000}]}, base) == 400
